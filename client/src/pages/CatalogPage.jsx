@@ -73,6 +73,10 @@ export default function CatalogPage({ mine = false }) {
   }, [queryClient]);
 
   const hasFilters = Boolean(type || params.get('search'));
+  const resetFilters = () => {
+    setSearchInput('');
+    updateParams({ type: '', search: '', page: 1 });
+  };
 
   return (
     <section>
@@ -119,12 +123,20 @@ export default function CatalogPage({ mine = false }) {
       </div>
 
       {isPending && <SkeletonList />}
-      {isError && <ErrorMessage message={getErrorMessage(error, 'Не удалось загрузить материалы')} onRetry={refetch} />}
+      {isError && <ErrorMessage
+        message={getErrorMessage(error, 'Не удалось загрузить материалы')}
+        onRetry={refetch} />}
       {data && data.data.length === 0 && (
-        <EmptyState title={hasFilters ? 'Ничего не найдено' : 'Материалов пока нет'}>
+        <EmptyState
+          title={hasFilters ? 'Ничего не найдено' : 'Материалов пока нет'}
+        >
           {hasFilters
-            ? <button type="button" className="btn" onClick={() => { setSearchInput(''); updateParams({ type: '', search: '', page: 1 }); }}>Сбросить фильтры</button>
-            : user && <Link to="/materials/new" className="btn btn-primary">Добавить первый материал</Link>}
+            ? <button type="button" className="btn" onClick={resetFilters}>
+              Сбросить фильтры
+            </button>
+            : user && <Link to="/materials/new" className="btn btn-primary">
+              Добавить первый материал
+            </Link>}
         </EmptyState>
       )}
       {data && data.data.length > 0 && (

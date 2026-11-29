@@ -53,3 +53,19 @@ test('поиск отправляет один запрос после пауз�
   await waitFor(() => expect(materialsApi.list.mock.calls.length).toBe(callsBefore + 1), { timeout: 1500 });
   expect(materialsApi.list.mock.calls.at(-1)[0]).toMatchObject({ search: 'node', page: 1 });
 });
+
+test('сброс пустого результата очищает поиск и фильтр типа', async () => {
+  materialsApi.list.mockImplementation(async (params) => ({
+    data: params.search || params.type ? [] : [material], total: params.search || params.type ? 0 : 1, page: 1, pages: 1,
+  }));
+  const user = userEvent.setup();
+  renderWithProviders(<CatalogPage />);
+  await screen.findByText('Лекция 1. Node.js');
+  await user.selectOptions(screen.getByLabelText('Тип'), 'book');
+  await user.type(screen.getByLabelText('Поиск'), 'нет');
+  await screen.findByRole('button', { name: 'Сбросить фильтры' });
+  await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
+  expect(screen.getByLabelText('Поиск')).toHaveValue('');
+  expect(screen.getByLabelText('Тип')).toHaveValue('');
+  expect(await screen.findByText('Лекция 1. Node.js')).toBeInTheDocument();
+});
