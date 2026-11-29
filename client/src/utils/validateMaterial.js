@@ -1,5 +1,5 @@
 // Клиентская проверка формы материала — те же правила, что и в Joi-схеме сервера
-export function validateMaterial(values) {
+export function validateMaterial(values, { source = 'link', hasFile = false } = {}) {
   const errors = {};
   const title = values.title.trim();
   if (!title) errors.title = 'Укажите название';
@@ -10,7 +10,8 @@ export function validateMaterial(values) {
   if (!values.author.trim()) errors.author = 'Укажите автора';
   if (values.description.length > 5000) errors.description = 'Не длиннее 5000 символов';
 
-  try {
+  if (source === 'file' && !hasFile) errors.fileUrl = 'Выберите файл';
+  if (source === 'link') try {
     const url = new URL(values.fileUrl.trim());
     if (!['http:', 'https:'].includes(url.protocol)) errors.fileUrl = 'Только ссылки http(s)';
   } catch {

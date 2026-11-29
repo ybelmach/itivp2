@@ -1,6 +1,7 @@
 const { User, Material, AuditLog } = require('../models');
 const HttpError = require('../utils/HttpError');
 const { toPublic } = require('./auth.controller');
+const { deleteFileBestEffort } = require('../utils/storage');
 
 async function findUserOr404(id) {
   const user = await User.findByPk(id);
@@ -36,8 +37,10 @@ async function remove(req, res) {
     throw HttpError.badRequest('Нельзя удалить собственную учётную запись');
   }
 
-  const materials = await Material.count({ where: { ownerId: user.id } });
+  const owned = await Material.findAll({ where: { ownerId: user.id }, attributes: ['storageKey'] });
+  const materials = owned.length;
   await user.destroy();
+  await Promise.all(owned.map((material) => deleteFileBestEffort(material.storageKey)));
   res.locals.audit = { action: 'user.delete', details: { email: user.email, role: user.role, materials } };
   res.status(204).end();
 }

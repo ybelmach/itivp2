@@ -3,6 +3,7 @@ const { Material, User } = require('../models');
 const HttpError = require('../utils/HttpError');
 const { logSecurityEvent } = require('../utils/logger');
 const { MATERIAL_FIELDS } = require('../validators/material.validators');
+const storage = require('../utils/storage');
 
 const withOwner = { model: User, as: 'owner', attributes: ['id', 'email'] };
 
@@ -77,12 +78,22 @@ async function getById(req, res) {
 
 // POST /api/materials
 async function create(req, res) {
+  if (req.file && req.body.fileUrl) throw HttpError.badRequest('Выберите файл или ссылку');
+  if (!req.file && !req.body.fileUrl) throw HttpError.badRequest('Укажите файл или ссылку');
+  let storageKey;
+  if (req.file) storageKey = await storage.putFile(req.file);
   // fields — белый список столбцов: даже если в req.body окажется лишнее поле,
   // Sequelize его не запишет (защита от mass assignment)
-  const material = await Material.create(
-    { ...req.body, ownerId: req.user.id },
-    { fields: [...MATERIAL_FIELDS, 'ownerId'] },
-  );
+  let material;
+  try {
+    material = await Material.create(
+      { ...req.body, fileUrl: req.file ? null : req.body.fileUrl, storageKey: storageKey || null, fileName: req.file?.safeName || null, ownerId: req.user.id },
+      { fields: [...MATERIAL_FIELDS, 'ownerId', 'storageKey', 'fileName'] },
+    );
+  } catch (err) {
+    await storage.deleteFileBestEffort(storageKey);
+    throw err;
+  }
   const created = await findMaterialOr404(material.id);
   res.status(201).location(`/api/materials/${material.id}`).json({ data: created });
 }
@@ -97,8 +108,22 @@ async function update(req, res) {
     throw HttpError.forbidden('Редактировать материал может только его автор, модератор или администратор');
   }
 
-  const changed = MATERIAL_FIELDS.filter((f) => JSON.stringify(material[f]) !== JSON.stringify(req.body[f]));
-  await material.update(req.body, { fields: MATERIAL_FIELDS });
+  if (req.file && req.body.fileUrl) throw HttpError.badRequest('Выберите файл или ссылку');
+  const oldKey = material.storageKey;
+  let newKey;
+  if (req.file) newKey = await storage.putFile(req.file);
+  const values = { ...req.body };
+  if (req.file) Object.assign(values, { fileUrl: null, storageKey: newKey, fileName: req.file.safeName });
+  else if (req.body.fileUrl) Object.assign(values, { storageKey: null, fileName: null });
+  else if (oldKey) { delete values.fileUrl; }
+  else if (!material.fileUrl) throw HttpError.badRequest('Укажите файл или ссылку');
+  else values.fileUrl = material.fileUrl;
+  const changed = [...MATERIAL_FIELDS, 'storageKey', 'fileName'].filter((f) => Object.hasOwn(values, f) && JSON.stringify(material[f]) !== JSON.stringify(values[f]));
+  try { await material.update(values, { fields: [...MATERIAL_FIELDS, 'storageKey', 'fileName'] }); } catch (err) {
+    await storage.deleteFileBestEffort(newKey);
+    throw err;
+  }
+  if (oldKey && oldKey !== material.storageKey) await storage.deleteFileBestEffort(oldKey);
   res.locals.audit = { action: 'material.update', details: { ownerId: material.ownerId, changed } };
   res.status(200).json({ data: await findMaterialOr404(material.id) });
 }
@@ -107,8 +132,20 @@ async function update(req, res) {
 async function remove(req, res) {
   const material = await findMaterialOr404(req.params.id);
   await material.destroy();
+  await storage.deleteFileBestEffort(material.storageKey);
   res.locals.audit = { action: 'material.delete', details: { title: material.title, ownerId: material.ownerId } };
   res.status(204).end();
 }
 
-module.exports = { getAll, getStats, getById, create, update, remove };
+async function download(req, res, next) {
+  const material = await findMaterialOr404(req.params.id);
+  if (!material.storageKey) throw HttpError.notFound('Файл для этого материала не загружен');
+  const object = await storage.getFile(material.storageKey);
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="${material.fileName || 'material'}"`);
+  if (object.ContentLength !== undefined && object.ContentLength !== null) res.setHeader('Content-Length', String(object.ContentLength));
+  object.Body.on('error', next);
+  object.Body.pipe(res);
+}
+
+module.exports = { getAll, getStats, getById, create, update, remove, download };

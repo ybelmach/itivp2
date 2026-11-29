@@ -7,6 +7,7 @@ import { hasRole } from '../auth/roles';
 import { useFavorites } from '../hooks/useFavorites';
 import { ErrorMessage, Spinner } from '../components/States';
 import { TYPE_LABELS, formatDate } from '../utils/format';
+import { API_URL } from '../api/client';
 
 export default function MaterialPage() {
   const { id } = useParams();
@@ -67,7 +68,7 @@ export default function MaterialPage() {
         <div className="tags">{material.tags.map((t) => <span key={t} className="tag">#{t}</span>)}</div>
       )}
       <div className="actions">
-        <a href={material.fileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Открыть файл ↗</a>
+        <a href={material.storageKey ? `${API_URL}/materials/${material.id}/file` : material.fileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{material.storageKey ? 'Скачать файл' : 'Открыть файл ↗'}</a>
         {user && (
           <button
             type="button"

@@ -19,7 +19,7 @@ const materialBodySchema = Joi.object({
   subject: text().min(1).max(255).required(),
   author: text().min(1).max(255).required(),
   description: text().allow('').max(5000).default(''),
-  fileUrl: Joi.string().trim().uri({ scheme: ['http', 'https'] }).max(2048).required(),
+  fileUrl: Joi.string().trim().uri({ scheme: ['http', 'https'] }).max(2048).allow(null, ''),
   tags: Joi.array().items(text().lowercase().min(1).max(50)).max(20).default([]),
 });
 

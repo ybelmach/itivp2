@@ -28,8 +28,16 @@ const Material = sequelize.define('Material', {
   },
   fileUrl: {
     type: DataTypes.STRING(2048),
-    allowNull: false,
+    allowNull: true,
     validate: { isUrl: true },
+  },
+  storageKey: {
+    type: DataTypes.STRING(200),
+    allowNull: true,
+  },
+  fileName: {
+    type: DataTypes.STRING(200),
+    allowNull: true,
   },
   tags: {
     type: DataTypes.ARRAY(DataTypes.STRING),

@@ -1,0 +1,69 @@
+version: '3'
+
+vars:
+  LOCAL: docker compose -f docker-compose.local.yml
+
+tasks:
+  default:
+    desc: Показать команды проекта
+    cmds: [task --list]
+
+  up:
+    desc: Собрать и запустить локальный стек на localhost:8080
+    cmds: ['{{.LOCAL}} up -d --build db storage api web']
+
+  down:
+    desc: Остановить локальный стек, сохранив данные
+    cmds: ['{{.LOCAL}} down --remove-orphans']
+
+  logs:
+    desc: Показать журналы локального стека
+    cmds: ['{{.LOCAL}} logs -f --tail=100']
+
+  demo:
+    desc: Добавить локальные демо-аккаунты и материалы без удаления существующих данных
+    cmds:
+      - |
+        for attempt in $(seq 1 30); do
+          if {{.LOCAL}} exec -T api wget -qO- http://127.0.0.1:3000/health >/dev/null 2>&1; then
+            {{.LOCAL}} exec -T api node scripts/seed-local-demo.js
+            exit $?
+          fi
+          sleep 1
+        done
+        echo 'API не запустился за 30 секунд' >&2
+        exit 1
+
+  ps:
+    desc: Показать состояние контейнеров
+    cmds: ['{{.LOCAL}} ps']
+
+  test:
+    desc: Проверить сервер и клиент в отдельных тестовых контейнерах
+    cmds:
+      - '{{.LOCAL}} --profile test run --rm --build test-api'
+      - '{{.LOCAL}} --profile test run --rm --build test-web'
+      - '{{.LOCAL}} --profile test stop test-db test-storage'
+
+  check:
+    desc: Выполнить тесты, линтеры и сборку в Docker
+    cmds:
+      - task: test
+      - '{{.LOCAL}} --profile test run --rm test-api npm run lint'
+      - '{{.LOCAL}} --profile test run --rm test-web npm run lint'
+      - '{{.LOCAL}} --profile test run --rm test-web npm run build'
+      - '{{.LOCAL}} --profile test stop test-db test-storage'
+
+  storage:check:
+    desc: Проверить сохранность тестового объекта после перезапуска локального RustFS
+    cmds: ['bash scripts/check-storage-persistence.sh']
+
+  deploy:config:
+    desc: Проверить конфигурацию deploy без вывода секретов
+    dir: deploy
+    cmds: ['docker compose config --quiet']
+
+  deploy:up:
+    desc: Собрать и поднять стек на сервере с настройками deploy/.env
+    dir: deploy
+    cmds: ['docker compose up -d --build']
