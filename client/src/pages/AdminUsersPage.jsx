@@ -6,13 +6,16 @@ import { hasRole } from '../auth/roles';
 import { ErrorMessage, Spinner } from '../components/States';
 import { ROLE_LABELS, formatDate } from '../utils/format';
 
-// Модератор видит список пользователей, администратор может менять роли и удалять
 export default function AdminUsersPage() {
   const { user: me } = useAuth();
   const isAdmin = hasRole(me, 'admin');
   const queryClient = useQueryClient();
   const { data, isPending, isError, error, refetch } = useQuery({ queryKey: ['users'], queryFn: usersApi.list });
 
+  const create = useMutation({
+    mutationFn: usersApi.create,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
+  });
   const changeRole = useMutation({
     mutationFn: ({ id, role }) => usersApi.changeRole(id, role),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
@@ -28,12 +31,29 @@ export default function AdminUsersPage() {
   if (isPending) return <Spinner />;
   if (isError) return <ErrorMessage message={getErrorMessage(error)} onRetry={refetch} />;
 
-  const mutationError = changeRole.error || remove.error;
+  const mutationError = create.error || changeRole.error || remove.error;
 
   return (
     <section>
       <h1>Пользователи <span className="muted">({data.count})</span></h1>
       {mutationError && <ErrorMessage message={getErrorMessage(mutationError)} />}
+      {isAdmin && (
+        <form className="card user-create-form" onSubmit={(event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const values = new FormData(form);
+          create.mutate({ email: values.get('email'), password: values.get('password') }, {
+            onSuccess: () => form.reset(),
+          });
+        }}>
+          <h2>Создать пользователя</h2>
+          <label>Email <input className="input" name="email" type="email" autoComplete="off" maxLength={254} required /></label>
+          <label>Начальный пароль <input className="input" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
+          <p className="muted small">Минимум 8 символов, включая строчную и заглавную буквы, цифру и спецсимвол.</p>
+          <button className="btn btn-primary" disabled={create.isPending}>Создать</button>
+        </form>
+      )}
+      {create.isSuccess && <p role="status">Учётная запись создана: {create.data.email}</p>}
       <div className="table-wrap">
         <table className="table">
           <thead>

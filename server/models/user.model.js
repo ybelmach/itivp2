@@ -1,10 +1,8 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
-// Роли по возрастанию прав
 const ROLES = ['user', 'moderator', 'admin'];
 
-// Служебные поля, которые никогда не попадают в ответы API
 const SECRET_FIELDS = ['passwordHash', 'refreshTokenHash', 'refreshTokenExpiresAt', 'failedLoginAttempts', 'lockUntil'];
 
 const User = sequelize.define('User', {
@@ -23,7 +21,6 @@ const User = sequelize.define('User', {
     allowNull: false,
     defaultValue: 'user',
   },
-  // Ограничение попыток входа: счётчик неудач подряд и время окончания блокировки
   failedLoginAttempts: {
     type: DataTypes.INTEGER,
     allowNull: false,
@@ -33,7 +30,6 @@ const User = sequelize.define('User', {
     type: DataTypes.DATE,
     allowNull: true,
   },
-  // Refresh-токен хранится только в виде SHA-256 хеша
   refreshTokenHash: {
     type: DataTypes.STRING(64),
     allowNull: true,
@@ -55,7 +51,6 @@ const User = sequelize.define('User', {
 
 User.ROLES = ROLES;
 
-// Есть ли у роли права не ниже требуемой
 User.hasRoleAtLeast = (role, required) => ROLES.indexOf(role) >= ROLES.indexOf(required);
 
 module.exports = User;

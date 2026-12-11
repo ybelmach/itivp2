@@ -1,16 +1,13 @@
 import axios from 'axios';
 
-// По умолчанию API доступен по относительному пути /api: в разработке его проксирует Vite,
-// в продакшене — Vercel (rewrites) или nginx. Так refresh-cookie остаётся «своей» для браузера.
 export const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export const api = axios.create({
   baseURL: API_URL,
-  withCredentials: true, // отправлять httpOnly cookie с refresh-токеном
+  withCredentials: true,
   timeout: 15000,
 });
 
-// Access-токен хранится только в памяти (не в localStorage), чтобы его нельзя было украсть через XSS
 let accessToken = null;
 let onAuthLost = () => {};
 
@@ -27,7 +24,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Один общий запрос обновления токена, даже если несколько запросов получили 401 одновременно
 let refreshPromise = null;
 
 export function refreshSession() {
@@ -42,7 +38,6 @@ export function refreshSession() {
   return refreshPromise;
 }
 
-// Access-токен живёт 15 минут. При 401 пробуем обновить его по refresh-cookie и повторить запрос.
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
@@ -63,7 +58,6 @@ api.interceptors.response.use(
   },
 );
 
-// Текст ошибки для пользователя из ответа API ({ error: { message, details } })
 export function getErrorMessage(error, fallback = 'Что-то пошло не так') {
   if (!error) return fallback;
   if (error.code === 'ECONNABORTED') return 'Сервер не ответил вовремя. Попробуйте ещё раз';

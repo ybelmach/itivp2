@@ -14,11 +14,9 @@ export function AuthProvider({ children }) {
   const applySession = useCallback((session) => {
     setAccessToken(session?.accessToken ?? null);
     setUser(session?.user ?? null);
-    // В Sentry уходит только id и роль пользователя, без email
     Sentry.setUser(session?.user ? { id: String(session.user.id), role: session.user.role } : null);
   }, []);
 
-  // При открытии страницы пробуем восстановить сессию по refresh-cookie
   useEffect(() => {
     setOnAuthLost(() => applySession(null));
     refreshSession()

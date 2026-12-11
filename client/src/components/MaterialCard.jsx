@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { Link } from 'react-router';
 import { TYPE_LABELS, formatDate } from '../utils/format';
 
-// memo: карточка не перерисовывается, пока не изменились её данные или флаг избранного
 function MaterialCard({ material, isFavorite, onToggleFavorite, onPrefetch }) {
   return (
     <article className="card">

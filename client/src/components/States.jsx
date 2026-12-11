@@ -1,4 +1,3 @@
-// Общие состояния загрузки, ошибки и пустого списка
 export function Spinner({ label = 'Загрузка…' }) {
   return (
     <div className="state" role="status" aria-live="polite">

@@ -9,7 +9,6 @@ export const authApi = {
   me: () => api.get('/auth/me').then((r) => r.data.data),
 };
 
-// Пустые параметры не отправляем, чтобы ключи кэша и URL были короче
 const clean = (params) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null));
 
 export const materialsApi = {
@@ -23,12 +22,14 @@ export const materialsApi = {
 
 export const favoritesApi = {
   list: () => api.get('/favorites').then(data),
+  updateNote: (id, note) => api.patch(`/favorites/${id}`, { note }),
   add: (id) => api.put(`/materials/${id}/favorite`),
   remove: (id) => api.delete(`/materials/${id}/favorite`),
 };
 
 export const usersApi = {
   list: () => api.get('/users').then(data),
+  create: (body) => api.post('/users', body).then((r) => r.data.data),
   changeRole: (id, role) => api.patch(`/users/${id}/role`, { role }).then((r) => r.data.data),
   remove: (id) => api.delete(`/users/${id}`),
   auditLog: () => api.get('/admin/audit-log').then(data),

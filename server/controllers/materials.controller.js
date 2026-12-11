@@ -15,7 +15,6 @@ async function findMaterialOr404(id) {
   return material;
 }
 
-// GET /api/materials?type=&subject=&search=&ownerId=&sort=&page=&limit=
 async function getAll(req, res) {
   const {
     type, subject, search, ownerId, sort, page, limit,
@@ -38,7 +37,6 @@ async function getAll(req, res) {
   const field = sort.replace('-', '');
   const direction = sort.startsWith('-') ? 'DESC' : 'ASC';
 
-  // Второй ключ сортировки по id делает порядок стабильным между страницами
   const order = [[field, direction], ['id', direction]];
 
   if (!limit) {
@@ -55,7 +53,6 @@ async function getAll(req, res) {
   });
 }
 
-// GET /api/materials/stats — количество материалов по типам
 async function getStats(req, res) {
   const rows = await Material.findAll({
     attributes: ['type', [fn('COUNT', col('id')), 'count']],
@@ -70,20 +67,16 @@ async function getStats(req, res) {
   res.status(200).json({ data: { total, byType } });
 }
 
-// GET /api/materials/:id
 async function getById(req, res) {
   const material = await findMaterialOr404(req.params.id);
   res.status(200).json({ data: material });
 }
 
-// POST /api/materials
 async function create(req, res) {
   if (req.file && req.body.fileUrl) throw HttpError.badRequest('Выберите файл или ссылку');
   if (!req.file && !req.body.fileUrl) throw HttpError.badRequest('Укажите файл или ссылку');
   let storageKey;
   if (req.file) storageKey = await storage.putFile(req.file);
-  // fields — белый список столбцов: даже если в req.body окажется лишнее поле,
-  // Sequelize его не запишет (защита от mass assignment)
   let material;
   try {
     material = await Material.create(
@@ -98,7 +91,6 @@ async function create(req, res) {
   res.status(201).location(`/api/materials/${material.id}`).json({ data: created });
 }
 
-// PUT /api/materials/:id — автор записи, модератор или администратор
 async function update(req, res) {
   const material = await findMaterialOr404(req.params.id);
 
@@ -128,7 +120,6 @@ async function update(req, res) {
   res.status(200).json({ data: await findMaterialOr404(material.id) });
 }
 
-// DELETE /api/materials/:id — только администратор (проверяется в маршруте)
 async function remove(req, res) {
   const material = await findMaterialOr404(req.params.id);
   await material.destroy();

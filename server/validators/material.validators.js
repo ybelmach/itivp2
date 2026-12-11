@@ -2,7 +2,6 @@ const Joi = require('joi');
 const Material = require('../models/material.model');
 const { stripTags } = require('../utils/sanitize');
 
-// Строка без HTML-тегов
 const text = () => Joi.string().trim().custom(stripTags);
 
 const idParamSchema = Joi.object({
@@ -11,8 +10,6 @@ const idParamSchema = Joi.object({
   }),
 });
 
-// Полное представление материала для POST и PUT.
-// Поля id, ownerId, createdAt, updatedAt из тела не принимаются.
 const materialBodySchema = Joi.object({
   title: text().min(1).max(200).required(),
   type: Joi.string().valid(...Material.TYPES).required(),
@@ -29,7 +26,6 @@ const listQuerySchema = Joi.object({
   search: Joi.string().trim().max(100),
   ownerId: Joi.number().integer().min(1),
   sort: Joi.string().valid('createdAt', '-createdAt', 'title', '-title').default('-createdAt'),
-  // Пагинация необязательна: без limit возвращается весь список
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100),
 });

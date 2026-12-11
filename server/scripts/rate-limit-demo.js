@@ -1,5 +1,3 @@
-// Демонстрация ограничения частоты запросов: node scripts/rate-limit-demo.js
-// Отправляет серию запросов на вход и показывает, с какого момента сервер отвечает 429.
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const COUNT = Number(process.argv[2]) || 25;
 

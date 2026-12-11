@@ -2,7 +2,6 @@ const { telegramBotToken, telegramChatId, isTest } = require('../config/env');
 
 const enabled = Boolean(telegramBotToken && telegramChatId) && !isTest;
 
-// Отправляет сообщение в Telegram-чат через Bot API. Ошибки отправки не роняют сервер.
 async function sendTelegram(text) {
   if (!enabled) return false;
   try {

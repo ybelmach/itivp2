@@ -5,7 +5,6 @@ import { useAuth } from '../auth/AuthContext';
 import { ErrorMessage } from '../components/States';
 import { validateAuth } from '../utils/validateAuth';
 
-// Вход (/login) и регистрация (/register)
 export default function AuthPage({ mode }) {
   const isRegister = mode === 'register';
   const { user, login, register } = useAuth();

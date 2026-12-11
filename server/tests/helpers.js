@@ -5,7 +5,6 @@ const { sequelize, User, Material } = require('../models');
 
 const PASSWORD = 'Password123!';
 
-// Пересоздаёт таблицы и заводит по пользователю на каждую роль
 async function resetDb() {
   await sequelize.sync({ force: true });
   const passwordHash = await bcrypt.hash(PASSWORD, 4);

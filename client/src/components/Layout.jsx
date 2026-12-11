@@ -44,13 +44,11 @@ export default function Layout() {
         </div>
       </header>
       <main className="container main">
-        {/* Ошибки рендера отправляются в Sentry, пользователь видит сообщение вместо белого экрана */}
         <Sentry.ErrorBoundary
           fallback={({ resetError }) => (
             <ErrorMessage message="Произошла ошибка на странице. Мы уже получили отчёт о ней." onRetry={resetError} />
           )}
         >
-          {/* Страницы загружаются лениво (React.lazy), пока чанк грузится — показываем индикатор */}
           <Suspense fallback={<Spinner />}>
             <Outlet />
           </Suspense>

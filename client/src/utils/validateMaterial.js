@@ -1,4 +1,3 @@
-// Клиентская проверка формы материала — те же правила, что и в Joi-схеме сервера
 export function validateMaterial(values, { source = 'link', hasFile = false } = {}) {
   const errors = {};
   const title = values.title.trim();

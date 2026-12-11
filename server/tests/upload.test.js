@@ -15,7 +15,6 @@ integration('загрузка в S3-совместимое хранилище', 
   beforeAll(async () => {
     await resetDb();
     tokens = { user: await login('user@test.io'), user2: await login('user2@test.io'), admin: await login('admin@test.io') };
-    // Первый запрос может совпасть со стартом контейнера RustFS.
     for (let attempt = 0; attempt < 30; attempt += 1) {
       try { await fetch(`${process.env.S3_ENDPOINT}/health`); break; } catch (error) {
         if (attempt === 29) throw error;

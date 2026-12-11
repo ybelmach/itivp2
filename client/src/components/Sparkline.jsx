@@ -1,4 +1,3 @@
-// Мини-график по точкам истории метрик (inline SVG, без библиотек)
 export default function Sparkline({ points, field, unit, label, color = 'var(--accent)' }) {
   const values = points.map((p) => p[field]);
   if (values.length < 2) return <div className="spark-empty muted small">{label}: данные копятся (точка раз в 10 с)</div>;

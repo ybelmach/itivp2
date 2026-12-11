@@ -1,4 +1,3 @@
-// Только для локального Compose: дополняет данные, не пересоздавая таблицы.
 const bcrypt = require('bcrypt');
 const { sequelize, User, Material } = require('../models');
 

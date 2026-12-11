@@ -1,4 +1,3 @@
-// Sentry должен инициализироваться раньше express
 const Sentry = require('./instrument');
 const { port, env, release } = require('./config/env');
 const { sequelize } = require('./models');
@@ -21,7 +20,6 @@ async function shutdown(signal, exitCode = 0) {
   }
 }
 
-// Непойманные ошибки: в лог (оттуда в Better Stack и Telegram), в Sentry, затем перезапуск процесса
 process.on('unhandledRejection', (reason) => {
   logger.error('unhandled_rejection', { error: reason instanceof Error ? reason : String(reason) });
   Sentry.captureException(reason);
@@ -36,7 +34,6 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 
 async function start() {
   await sequelize.authenticate();
-  // Создаёт недостающие таблицы и столбцы по описанию моделей
   await sequelize.sync({ alter: true });
 
   server = app.listen(port, () => {

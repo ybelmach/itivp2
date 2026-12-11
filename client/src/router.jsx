@@ -5,7 +5,6 @@ import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 import CatalogPage from './pages/CatalogPage';
 
-// Code splitting: каждая страница, кроме каталога, — отдельный чанк, который грузится при переходе
 const MaterialPage = lazy(() => import('./pages/MaterialPage'));
 const MaterialFormPage = lazy(() => import('./pages/MaterialFormPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));

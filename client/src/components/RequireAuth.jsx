@@ -3,7 +3,6 @@ import { useAuth } from '../auth/AuthContext';
 import { hasRole } from '../auth/roles';
 import { ErrorMessage, Spinner } from './States';
 
-// Пускает на страницу только вошедших пользователей с нужной ролью
 export default function RequireAuth({ role = 'user', children }) {
   const { user, initializing } = useAuth();
   const location = useLocation();

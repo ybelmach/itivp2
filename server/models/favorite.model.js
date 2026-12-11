@@ -1,12 +1,16 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
-// Избранное: связь «пользователь — материал», одна запись на пару
 const Favorite = sequelize.define('Favorite', {
   userId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     primaryKey: true,
+  },
+  note: {
+    type: DataTypes.STRING(500),
+    allowNull: false,
+    defaultValue: '',
   },
   materialId: {
     type: DataTypes.INTEGER,

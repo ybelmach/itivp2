@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { favoritesApi } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 
-// Избранное текущего пользователя и переключатель «в избранном / нет»
 export function useFavorites() {
   const { user } = useAuth();
   const queryClient = useQueryClient();

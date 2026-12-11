@@ -1,4 +1,4 @@
-const { sequelize, User, Material } = require('../models');
+const { sequelize, User, Material, Favorite } = require('../models');
 
 afterAll(() => sequelize.close());
 
@@ -13,7 +13,14 @@ test('обновление схемы сохраняет материалы со
     'INSERT INTO materials (title, type, subject, author, description, "fileUrl", tags, "ownerId", "createdAt", "updatedAt") VALUES (:title, :type, :subject, :author, :description, :url, ARRAY[]::VARCHAR[], :owner, NOW(), NOW())',
     { replacements: { title: 'Старая запись', type: 'book', subject: 'Тест', author: 'Тест', description: '', url: 'https://example.com/book.pdf', owner: owner.id } },
   );
+  const legacyMaterial = await Material.findOne({
+    where: { title: 'Старая запись' }, attributes: ['id'],
+  });
+  await Favorite.create({ userId: owner.id, materialId: legacyMaterial.id });
+  await query.removeColumn('favorites', 'note');
   await sequelize.sync({ alter: true });
+  const favorite = await Favorite.findOne({ where: { userId: owner.id, materialId: legacyMaterial.id } });
+  expect(favorite.note).toBe('');
   const material = await Material.findOne({ where: { title: 'Старая запись' } });
   expect(material.fileUrl).toBe('https://example.com/book.pdf');
   expect(material.storageKey).toBeNull();

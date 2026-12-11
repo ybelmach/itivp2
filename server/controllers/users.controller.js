@@ -1,6 +1,6 @@
 const { User, Material, AuditLog } = require('../models');
 const HttpError = require('../utils/HttpError');
-const { toPublic } = require('./auth.controller');
+const { createUser, toPublic } = require('./auth.controller');
 const { deleteFileBestEffort } = require('../utils/storage');
 
 async function findUserOr404(id) {
@@ -11,13 +11,17 @@ async function findUserOr404(id) {
   return user;
 }
 
-// GET /api/users — модератор и выше
 async function getAll(req, res) {
   const users = await User.findAll({ order: [['id', 'ASC']] });
   res.status(200).json({ count: users.length, data: users.map(toPublic) });
 }
 
-// PATCH /api/users/:id/role — только администратор
+async function create(req, res) {
+  const user = await createUser(req.body);
+  res.locals.audit = { action: 'user.create', targetId: user.id, details: { email: user.email } };
+  res.status(201).json({ data: toPublic(user) });
+}
+
 async function changeRole(req, res) {
   const user = await findUserOr404(req.params.id);
   if (user.id === req.user.id) {
@@ -30,7 +34,6 @@ async function changeRole(req, res) {
   res.status(200).json({ data: toPublic(user) });
 }
 
-// DELETE /api/users/:id — только администратор; материалы пользователя удаляются вместе с ним
 async function remove(req, res) {
   const user = await findUserOr404(req.params.id);
   if (user.id === req.user.id) {
@@ -45,10 +48,9 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-// GET /api/admin/audit-log — последние 100 записей журнала аудита
 async function getAuditLog(req, res) {
   const entries = await AuditLog.findAll({ order: [['id', 'DESC']], limit: 100 });
   res.status(200).json({ count: entries.length, data: entries });
 }
 
-module.exports = { getAll, changeRole, remove, getAuditLog };
+module.exports = { getAll, create, changeRole, remove, getAuditLog };

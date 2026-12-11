@@ -3,16 +3,13 @@ const { securityLogger } = require('./logger');
 
 const PRIVILEGED_ROLES = ['admin', 'moderator'];
 
-// Записывает в журнал аудита каждый запрос администратора или модератора
-// после отправки ответа. Контроллер может дополнить запись через res.locals.audit.
 function trackPrivilegedActions(req, res) {
   if (!PRIVILEGED_ROLES.includes(req.user.role)) return;
 
   res.on('finish', () => {
     const extra = res.locals.audit || {};
-    // К моменту finish Express уже сбросил req.baseUrl и req.params, поэтому разбираем исходный URL
     const path = req.originalUrl.split('?')[0];
-    const [, , resource, id] = path.split('/'); // /api/<resource>/<id>/...
+    const [, , resource, id] = path.split('/');
     AuditLog.create({
       actorId: req.user.id,
       actorEmail: req.user.email,

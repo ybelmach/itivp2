@@ -1,6 +1,5 @@
 const os = require('os');
 
-// Метрики процесса в памяти. Сбрасываются при перезапуске сервера.
 const startedAt = Date.now();
 const counters = {
   total: 0,
@@ -10,11 +9,9 @@ const counters = {
   byRoute: {},
 };
 
-// Последние 500 длительностей ответа — для среднего и 95-го перцентиля
 const DURATIONS_LIMIT = 500;
 const durations = [];
 
-// История памяти и CPU: точка раз в 10 секунд, последние 10 минут
 const HISTORY_INTERVAL_MS = 10_000;
 const HISTORY_LIMIT = 60;
 const history = [];
@@ -22,7 +19,6 @@ const history = [];
 let lastCpu = process.cpuUsage();
 let lastCpuAt = process.hrtime.bigint();
 
-// Загрузка CPU процессом (в % от одного ядра) с момента прошлого вызова
 function cpuPercent() {
   const now = process.hrtime.bigint();
   const usage = process.cpuUsage(lastCpu);
@@ -40,10 +36,8 @@ function sample() {
   if (history.length > HISTORY_LIMIT) history.shift();
 }
 const timer = setInterval(sample, HISTORY_INTERVAL_MS);
-timer.unref(); // не мешает процессу завершиться
+timer.unref();
 
-// Префиксы, под которыми смонтированы роутеры (самые длинные — первыми).
-// После ошибки Express сбрасывает req.baseUrl, поэтому префикс восстанавливаем по исходному URL.
 const MOUNT_PREFIXES = ['/api/auth', '/api/materials', '/api/favorites', '/api/users', '/api/admin', '/api'];
 
 function routePrefix(req) {
@@ -52,7 +46,6 @@ function routePrefix(req) {
   return MOUNT_PREFIXES.find((p) => path === p || path.startsWith(`${p}/`)) || '';
 }
 
-// Middleware: считает запросы и время ответа
 function metricsMiddleware(req, res, next) {
   const start = process.hrtime.bigint();
   counters.inFlight += 1;
@@ -63,7 +56,6 @@ function metricsMiddleware(req, res, next) {
     if (cls in counters.byStatus) counters.byStatus[cls] += 1;
     counters.byMethod[req.method] = (counters.byMethod[req.method] || 0) + 1;
 
-    // Шаблон маршрута (/api/materials/:id), а не конкретный URL, чтобы ключей было немного
     if (req.route) {
       const key = `${req.method} ${routePrefix(req)}${req.route.path === '/' ? '' : req.route.path}`;
       counters.byRoute[key] = (counters.byRoute[key] || 0) + 1;

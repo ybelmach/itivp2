@@ -1,0 +1,21 @@
+{
+ "title":"Аутентификация и обновление токена",
+ "participants":[{"id":"client","label":"React клиент"},{"id":"api","label":"Express API"},{"id":"db","label":"PostgreSQL"}],
+ "messages":[
+  {"from":"client","to":"api","label":"POST /api/auth/login: email и пароль"},
+  {"from":"api","to":"db","label":"Найти пользователя и хеш пароля"},
+  {"from":"db","to":"api","label":"Данные пользователя","return":true},
+  {"from":"api","to":"api","label":"Проверить bcrypt и блокировку"},
+  {"from":"api","to":"db","label":"Сохранить хеш refresh-токена"},
+  {"from":"db","to":"api","label":"Сохранено","return":true},
+  {"from":"api","to":"client","label":"Access JWT + httpOnly cookie","return":true},
+  {"from":"client","to":"api","label":"Защищённый запрос: Bearer JWT"},
+  {"from":"api","to":"db","label":"При валидном JWT: пользователь и роль"},
+  {"from":"db","to":"api","label":"Пользователь и роль","return":true},
+  {"from":"api","to":"client","label":"Результат или 401","return":true},
+  {"from":"client","to":"api","label":"При 401: /auth/refresh с cookie"},
+  {"from":"api","to":"db","label":"Проверить хеш и срок, заменить токен"},
+  {"from":"db","to":"api","label":"Данные обновлены","return":true},
+  {"from":"api","to":"client","label":"Новый JWT и cookie","return":true}
+ ]
+}

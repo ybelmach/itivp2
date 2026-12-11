@@ -1,10 +1,8 @@
-// Пересоздаёт таблицы и заполняет их тестовыми данными: npm run seed
 const bcrypt = require('bcrypt');
 const { sequelize, User, Material, Favorite } = require('../models');
 
 const PASSWORD = 'Password123!';
 
-// Дополнительные материалы, чтобы в клиенте было видно пагинацию и фильтры
 const EXTRA = [
   ['Лекция 2. Express.js и REST', 'lecture', 'Интернет-технологии', 'Петров П.П.', ['express', 'rest']],
   ['Лекция 3. Аутентификация и JWT', 'lecture', 'Интернет-технологии', 'Петров П.П.', ['jwt', 'security']],
@@ -74,7 +72,6 @@ async function seed() {
     })),
   ]);
 
-  // Пара материалов в избранном у user@example.com
   await Favorite.bulkCreate([
     { userId: user.id, materialId: materials[0].id },
     { userId: user.id, materialId: materials[2].id },

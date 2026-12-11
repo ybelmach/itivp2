@@ -10,7 +10,6 @@ import { formatDateTime, formatDuration } from '../utils/format';
 
 const REFRESH_MS = 5000;
 
-// Дашборд метрик сервера: опрашивает /api/health и /api/metrics каждые 5 секунд
 export default function StatusPage() {
   const { user } = useAuth();
   const health = useQuery({ queryKey: ['health'], queryFn: monitoringApi.health, refetchInterval: REFRESH_MS });
@@ -92,7 +91,6 @@ function Metric({ label, value, hint }) {
   );
 }
 
-// Кнопки для проверки Sentry: ошибка рендера на клиенте и необработанное исключение на сервере
 function SentryTest() {
   const [crash, setCrash] = useState(false);
   const backend = useMutation({ mutationFn: monitoringApi.backendTestError });

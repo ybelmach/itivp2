@@ -1,0 +1,21 @@
+
+> study-materials-client@1.0.0 test
+> vitest run --reporter=verbose src/pages/OptimizationEvidence.test.jsx
+
+
+ RUN  v4.1.12 /Users/ybelmach/Documents/University/itivp2/itivp2_labs/client
+
+stdout | src/pages/OptimizationEvidence.test.jsx > сравнение количества поисковых запросов с debounce и без него
+EVIDENCE_DEBOUNCE {"before":["r","re","rea"],"after":["rea"],"intervalMs":120,"debounceMs":400}
+
+ ✓ src/pages/OptimizationEvidence.test.jsx > сравнение количества поисковых запросов с debounce и без него 1403ms
+stdout | src/pages/OptimizationEvidence.test.jsx > сравнение запросов при возврате на первую страницу с кэшем и без свежего кэша
+EVIDENCE_CACHE {"before":[1,2,1],"after":[1,2],"staleTimeBefore":0,"staleTimeAfter":30000}
+
+ ✓ src/pages/OptimizationEvidence.test.jsx > сравнение запросов при возврате на первую страницу с кэшем и без свежего кэша 439ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:24:36
+   Duration  2.48s (transform 42ms, setup 121ms, import 155ms, tests 1.84s, environment 293ms)
+

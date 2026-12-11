@@ -13,8 +13,6 @@ import { TYPE_LABELS } from '../utils/format';
 
 const PAGE_SIZE = 9;
 
-// Каталог материалов. Фильтры хранятся в URL: ссылкой с фильтрами можно поделиться,
-// а кнопка «назад» возвращает предыдущее состояние.
 export default function CatalogPage({ mine = false }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -23,7 +21,6 @@ export default function CatalogPage({ mine = false }) {
   const sort = params.get('sort') || '-createdAt';
   const page = Number(params.get('page')) || 1;
 
-  // Поле поиска обновляется сразу, а запрос уходит через 400 мс после последнего нажатия
   const [searchInput, setSearchInput] = useState(params.get('search') || '');
   const search = useDebouncedValue(searchInput.trim(), 400);
 
@@ -46,7 +43,6 @@ export default function CatalogPage({ mine = false }) {
     type, sort, page, limit: PAGE_SIZE, search: params.get('search') || '', ownerId: mine ? user?.id : undefined,
   };
 
-  // keepPreviousData: при смене страницы старый список остаётся на экране, пока грузится новый
   const { data, isPending, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['materials', listParams],
     queryFn: ({ signal }) => materialsApi.list(listParams, signal),
@@ -63,7 +59,6 @@ export default function CatalogPage({ mine = false }) {
     [toggleFavorite],
   );
 
-  // Детальная страница загружается заранее при наведении на ссылку
   const prefetch = useCallback((id) => {
     queryClient.prefetchQuery({
       queryKey: ['material', String(id)],

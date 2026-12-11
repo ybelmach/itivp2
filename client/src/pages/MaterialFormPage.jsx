@@ -16,7 +16,6 @@ const toFormValues = (m) => ({
   description: m.description ?? '', fileUrl: m.fileUrl ?? '', tags: m.tags.join(', '),
 });
 
-// Создание (/materials/new) и редактирование (/materials/:id/edit)
 export default function MaterialFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -30,7 +29,6 @@ export default function MaterialFormPage() {
   if (isEdit && isPending) return <Spinner />;
   if (isEdit && isError) return <ErrorMessage message={getErrorMessage(error, 'Материал не найден')} />;
 
-  // key: форма заново инициализируется значениями, когда данные загрузились
   return <MaterialForm key={material?.id ?? 'new'} initial={material ? toFormValues(material) : EMPTY} id={id} existingFile={Boolean(material?.storageKey)} />;
 }
 

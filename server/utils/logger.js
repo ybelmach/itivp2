@@ -10,7 +10,6 @@ const { sendTelegram, telegramEnabled } = require('./telegram');
 const LOG_DIR = path.join(__dirname, '..', 'logs');
 fs.mkdirSync(LOG_DIR, { recursive: true });
 
-// Ключи, значения которых никогда не попадают в логи
 const SENSITIVE_KEY = /pass(word)?|token|secret|authorization|cookie|dsn|hash/i;
 
 function redact(value, depth = 0) {
@@ -24,7 +23,6 @@ function redact(value, depth = 0) {
   return out;
 }
 
-// winston-формат: маскирует чувствительные поля в метаданных записи
 const redactFormat = winston.format((info) => {
   for (const key of Object.keys(info)) {
     if (typeof key === 'string' && SENSITIVE_KEY.test(key)) info[key] = '[REDACTED]';
@@ -33,8 +31,6 @@ const redactFormat = winston.format((info) => {
   return info;
 });
 
-// Транспорт, пересылающий ошибки в Telegram. Одинаковые сообщения
-// отправляются не чаще раза в минуту, чтобы не заспамить чат.
 class TelegramTransport extends Transport {
   constructor(opts = {}) {
     super({ level: 'error', ...opts });
@@ -58,7 +54,6 @@ function buildTransports(extra = []) {
   const transports = [
     new winston.transports.Console({
       silent: isTest,
-      // В продакшене JSON по строке на запись: так логи удобно разбирают Render и Better Stack
       format: isProduction
         ? winston.format.json()
         : winston.format.combine(
@@ -77,7 +72,6 @@ function buildTransports(extra = []) {
   ];
 
   if (betterStackToken && !isTest) {
-    // Подключаем только при наличии токена, чтобы локально пакет не требовался
     const { Logtail } = require('@logtail/node');
     const { LogtailTransport } = require('@logtail/winston');
     const logtail = new Logtail(betterStackToken, betterStackHost ? { endpoint: `https://${betterStackHost}` } : {});
@@ -96,7 +90,6 @@ const baseFormat = winston.format.combine(
 );
 const defaultMeta = { service: 'study-materials-api', env, release };
 
-// Основной журнал приложения: старт и остановка, запросы, ошибки
 const logger = winston.createLogger({
   level: logLevel,
   format: baseFormat,
@@ -104,8 +97,6 @@ const logger = winston.createLogger({
   transports: buildTransports(),
 });
 
-// Журнал подозрительных действий: неудачные входы, блокировки, отказ в доступе,
-// превышение лимитов, запросы с неразрешённых доменов
 const securityLogger = winston.createLogger({
   level: 'info',
   format: baseFormat,
@@ -115,7 +106,6 @@ const securityLogger = winston.createLogger({
   ]),
 });
 
-// Контекст запроса для записей журнала
 function requestContext(req) {
   return {
     ip: req.ip,
@@ -130,7 +120,6 @@ function logSecurityEvent(event, req, extra = {}) {
   securityLogger.warn(event, { event, ...requestContext(req), ...extra });
 }
 
-// Дожидается отправки буферизованных логов (Better Stack) перед завершением процесса
 async function flushLogs() {
   await Promise.all([logger, securityLogger].flatMap((l) => l.transports)
     .filter((t) => typeof t.logtail?.flush === 'function')

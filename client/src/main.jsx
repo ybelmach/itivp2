@@ -9,7 +9,6 @@ import './index.css';
 
 initSentry();
 
-// Кэш запросов: повторный заход на страницу показывает данные сразу, без нового запроса в течение 30 с
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

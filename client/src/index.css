@@ -94,6 +94,12 @@ code { font-size: 0.85em; background: color-mix(in srgb, var(--border) 60%, tran
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; transition: opacity 0.15s; }
 .grid.fetching { opacity: 0.6; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+.favorite-entry { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.favorite-note textarea { display: block; width: 100%; min-height: 4rem; resize: vertical; }
+.favorite-note button, .user-create-form button { align-self: flex-start; }
+.user-create-form { max-width: 34rem; margin-bottom: 16px; }
+.user-create-form h2 { margin: 0; }
+.user-create-form input { display: block; width: 100%; }
 .card p { margin: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: center; }
 .card-title { margin: 0; font-size: 1.05rem; }

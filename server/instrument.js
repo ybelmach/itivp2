@@ -1,5 +1,3 @@
-// Sentry подключается до загрузки express и остальных модулей,
-// чтобы автоматически инструментировать HTTP-запросы и Express
 const Sentry = require('@sentry/node');
 const { sentryDsn, env, release, isTest } = require('./config/env');
 
@@ -10,7 +8,6 @@ if (sentryDsn && !isTest) {
     dsn: sentryDsn,
     environment: env,
     release,
-    // IP, cookie и тела запросов не отправляются
     sendDefaultPii: false,
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
     beforeSend(event) {

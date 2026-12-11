@@ -1,7 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 
-// Журнал действий администраторов и модераторов
 const AuditLog = sequelize.define('AuditLog', {
   actorId: {
     type: DataTypes.INTEGER,

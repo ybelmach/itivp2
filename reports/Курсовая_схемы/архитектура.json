@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": { "title": "Локальная архитектура StudyShare", "quality_profile": "showcase", "viewBox": [1200, 650] },
+  "components": [
+    { "id": "browser", "type": "external", "label": "Браузер", "sublabel": "Пользователь", "pos": [40, 270], "size": [160, 80] },
+    { "id": "web", "type": "frontend", "label": "Веб-клиент", "sublabel": "React · Nginx", "pos": [290, 270], "size": [170, 80] },
+    { "id": "api", "type": "backend", "label": "Сервер API", "sublabel": "Node.js · Express", "pos": [560, 270], "size": [170, 80] },
+    { "id": "db", "type": "database", "label": "PostgreSQL", "sublabel": "Пользователи и материалы", "pos": [920, 170], "size": [220, 80] },
+    { "id": "storage", "type": "cloud", "label": "RustFS", "sublabel": "Загруженные файлы", "pos": [920, 390], "size": [220, 80] }
+  ],
+  "connections": [
+    { "id": "browser-web", "from": "browser", "to": "web", "label": "HTTP" },
+    { "id": "web-api", "from": "web", "to": "api", "label": "REST /api" },
+    { "id": "api-db", "from": "api", "to": "db", "label": "SQL · Sequelize" },
+    { "id": "api-storage", "from": "api", "to": "storage", "label": "S3 API" }
+  ]
+}

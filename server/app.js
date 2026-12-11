@@ -20,14 +20,11 @@ const { metricsMiddleware } = require('./utils/metrics');
 
 const app = express();
 
-// За прокси (Render, Vercel, nginx) берём IP клиента из X-Forwarded-For
 app.set('trust proxy', trustProxy);
 app.disable('x-powered-by');
 
-// Счётчики запросов и времени ответа для /metrics
 app.use(metricsMiddleware);
 
-// Журнал запросов: 5xx и 4xx отдельно, чтобы неверные запросы было легко найти в логах
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
@@ -46,8 +43,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Заголовки безопасности. API отдаёт только JSON, поэтому CSP запрещает всё,
-// а X-Frame-Options: DENY запрещает встраивать ответы во фреймы
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: false,
@@ -56,8 +51,6 @@ app.use(helmet({
   frameguard: { action: 'deny' },
 }));
 
-// CORS только для доменов из белого списка CORS_ORIGINS.
-// Запросы без заголовка Origin (Postman, curl, сервер-сервер) не ограничиваются браузерной политикой CORS.
 app.use((req, res, next) => {
   const origin = req.get('Origin');
   if (origin && !corsOrigins.includes(origin)) {
@@ -67,15 +60,12 @@ app.use((req, res, next) => {
 });
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || corsOrigins.includes(origin)),
-  credentials: true, // нужно для cookie с refresh-токеном
+  credentials: true,
 }));
 
-// /health и /metrics — до rate limit: их часто опрашивают мониторинг и страница метрик.
-// Доступны и в корне (для UptimeRobot), и под /api (через прокси фронтенда).
 app.use(monitoringRouter);
 app.use('/api', monitoringRouter);
 
-// Глобальный лимит: не более RATE_LIMIT_MAX запросов за 15 минут с одного IP
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: rateLimitMax,
@@ -87,7 +77,6 @@ app.use(rateLimit({
   },
 }));
 
-// Парсинг тела запроса. Ограничение размера защищает от DoS большими телами
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false, limit: '10kb' }));
 app.use(cookieParser());
@@ -108,14 +97,10 @@ app.use('/api/favorites', favoritesRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/admin', adminRouter);
 
-// 404 для неизвестных маршрутов
 app.use(notFound);
 
-// Sentry получает необработанные ошибки (статус 500 и выше) до нашего обработчика.
-// Без SENTRY_DSN обработчик ничего не отправляет.
 Sentry.setupExpressErrorHandler(app);
 
-// Глобальный обработчик ошибок (должен быть последним)
 app.use(errorHandler);
 
 module.exports = app;

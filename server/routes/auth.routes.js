@@ -11,7 +11,6 @@ const HttpError = require('../utils/HttpError');
 
 const router = express.Router();
 
-// Отдельный, более строгий лимит для входа и регистрации (перебор паролей, массовая регистрация)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: authRateLimitMax,
